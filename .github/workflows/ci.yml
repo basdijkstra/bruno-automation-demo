@@ -17,4 +17,12 @@ jobs:
       - name: Run tests
         uses: usebruno/bruno-cli-action@v1
         with:
-          command: 'run --exclude-tags setup'
+          command: 'run --exclude-tags setup --reporter-junit results.xml'
+          
+      - name: Publish test results
+        if: always()
+        uses: dorny/test-reporter@v2
+        with:
+          name: Bruno API Test Results
+          path: results.xml
+          reporter: java-junit
