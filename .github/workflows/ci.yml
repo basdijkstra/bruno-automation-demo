@@ -5,8 +5,16 @@ jobs:
   bruno:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout code
+        uses: actions/checkout@v6
+      
+      - name: Start API
+        run: java -jar pixelvault-api.jar &
 
-      - uses: usebruno/bruno-cli-action@v1
+      - name: Wait for API startup
+        run: sleep 5
+
+      - name: Run tests
+        uses: usebruno/bruno-cli-action@v1
         with:
           command: 'run --exclude-tags setup'
