@@ -1,0 +1,36 @@
+info:
+  name: List of orders for current user
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:8080/orders
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: await bru.runRequest('Authorize');
+    - type: tests
+      code: |-
+        const orders = res.getBody();
+
+        expect(orders.map(order => order.orderNumber))
+            .to.include("PV-10002");
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
